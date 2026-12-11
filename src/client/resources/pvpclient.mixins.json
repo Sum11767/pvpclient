@@ -3,13 +3,17 @@
   "package": "com.example.pvpclient.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractContainerScreenMixin",
+    "EntityCullingMixin",
     "FogRendererMixin",
     "GameRendererMixin",
     "GuiMixin",
     "ItemInHandRendererMixin",
     "LevelRendererMixin",
     "LightmapTextureManagerMixin",
+    "MinecraftMixin",
     "MouseHandlerMixin",
+    "MthMixin",
     "ParticleEngineMixin",
     "ScreenEffectRendererMixin"
   ],

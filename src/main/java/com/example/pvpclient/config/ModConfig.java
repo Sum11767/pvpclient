@@ -15,27 +15,30 @@ public class ModConfig {
 
     public static ModConfig INSTANCE = new ModConfig();
 
-    // Core Visual & Movement Toggles
+    public boolean toggleSprint = true;
+    public boolean toggleSneak = false;
+    public boolean targetCrosshair = false;
+    public boolean noHurtCam = false;
+    public boolean zoomEnabled = true;
+    public boolean showTotemAnimation = true;
+
     public boolean fullbright = true;
     public boolean removeFog = true;
     public boolean noRain = true;
-    public boolean toggleSprint = true;
-    public boolean toggleSneak = false;
-    public boolean noHurtCam = false;
-    public boolean targetCrosshair = false;
-    public boolean zoomEnabled = true;
-    public boolean minimalParticles = false;
-    // 0 = OFF, 1 = Day, 2 = Sunset, 3 = Midnight
+    public boolean shulkerPreview = true;
     public int clientTimeMode = 0;
 
-    // HUD Toggles
+    public boolean fastMath = true;
+    public boolean entityCulling = true;
+    public boolean minimalParticles = false;
+    public boolean cullBlockEntities = false;
+
     public boolean hudEnabled = true;
     public boolean showFps = true;
     public boolean showCps = true;
     public boolean showArmor = true;
     public boolean showTotemCount = true;
     public boolean showPotionEffects = true;
-    public boolean showTotemAnimation = true;
     public boolean showKeystrokes = false;
     public boolean showPing = true;
     public boolean showCoords = true;
@@ -44,12 +47,10 @@ public class ModConfig {
     public boolean showCombo = false;
     public boolean showConsumables = false;
 
-    // Sliders
     public float fireHeight = 0.35f;
     public float shieldScale = 0.65f;
     public float crosshairScale = 1.0f;
 
-    // Customizable HUD Positions (X, Y)
     public int fpsX = 6, fpsY = 6;
     public int cpsX = 6, cpsY = 23;
     public int pingX = 6, pingY = 40;

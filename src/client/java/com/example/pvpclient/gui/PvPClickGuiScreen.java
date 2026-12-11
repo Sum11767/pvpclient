@@ -10,7 +10,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class PvPClickGuiScreen extends Screen {
-    // 0 = Combat, 1 = Visuals, 2 = HUD
     private int activeTab = 0;
 
     public PvPClickGuiScreen() {
@@ -22,7 +21,6 @@ public class PvPClickGuiScreen extends Screen {
         ModConfig cfg = ModConfig.INSTANCE;
         int centerX = this.width / 2;
 
-        // Category Tabs
         this.addRenderableWidget(Button.builder(Component.literal(activeTab == 0 ? "[Combat]" : "Combat"), btn -> {
             activeTab = 0;
             this.rebuildWidgets();
@@ -62,7 +60,7 @@ public class PvPClickGuiScreen extends Screen {
             addToggle(col2, y, "Remove Fog", () -> cfg.removeFog, v -> cfg.removeFog = v);
             y += 24;
             addToggle(col1, y, "No Rain", () -> cfg.noRain, v -> cfg.noRain = v);
-            addToggle(col2, y, "Minimal Particles", () -> cfg.minimalParticles, v -> cfg.minimalParticles = v);
+            addToggle(col2, y, "Shulker Preview", () -> cfg.shulkerPreview, v -> cfg.shulkerPreview = v);
             y += 24;
             this.addRenderableWidget(Button.builder(timeModeText(cfg.clientTimeMode), btn -> {
                 cfg.clientTimeMode = (cfg.clientTimeMode + 1) % 4;
