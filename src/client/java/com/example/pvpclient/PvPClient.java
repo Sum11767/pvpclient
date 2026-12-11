@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class PvPClient implements ClientModInitializer {
                 "key.pvpclient.opengui",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.pvpclient"
+                KeyMapping.Category.register(Identifier.fromNamespaceAndPath("pvpclient", "main"))
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
