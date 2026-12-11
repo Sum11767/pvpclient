@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MouseHandlerMixin {
     @Shadow @Final private Minecraft minecraft;
 
-    @Inject(method = "onPress(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At("HEAD"))
-    private void pvpclient$onMousePress(long window, MouseButtonInfo buttonInfo, int action, CallbackInfo ci) {
+    @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At("HEAD"))
+    private void pvpclient$onMouseButton(long window, MouseButtonInfo buttonInfo, int action, CallbackInfo ci) {
         if (action == GLFW.GLFW_PRESS && this.minecraft.screen == null) {
             if (buttonInfo.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
                 PvPClient.recordLeftClick();
