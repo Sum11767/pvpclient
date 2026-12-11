@@ -57,7 +57,7 @@ public class PvPHudRenderer {
         if (cfg.showArmor) {
             int screenW = mc.getWindow().getGuiScaledWidth();
             int screenH = mc.getWindow().getGuiScaledHeight();
-            int armorX = screenW / 2 + 95;
+            int armorX = 6;
             int armorY = screenH - 72;
 
             EquipmentSlot[] slots = {

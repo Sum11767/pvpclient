@@ -1,11 +1,14 @@
 package com.example.pvpclient.mixin;
 
 import com.example.pvpclient.config.ModConfig;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.Options;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LightTexture.class)
@@ -15,5 +18,21 @@ public class LightmapTextureManagerMixin {
         if (ModConfig.INSTANCE.fullbright) {
             cir.setReturnValue(1.0f);
         }
+    }
+
+    @Redirect(
+        method = "updateLightTexture",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;gamma()Lnet/minecraft/client/OptionInstance;"),
+        require = 0
+    )
+    private OptionInstance<Double> pvpclient$fullbrightGamma(Options options) {
+        if (ModConfig.INSTANCE.fullbright) {
+            OptionInstance<Double> maxGamma = new OptionInstance<>(
+                "options.gamma", OptionInstance.noTooltip(), (c, v) -> c,
+                OptionInstance.UnitDouble.INSTANCE, 15.0, v -> {}
+            );
+            return maxGamma;
+        }
+        return options.gamma();
     }
 }
