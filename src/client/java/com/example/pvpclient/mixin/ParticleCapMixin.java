@@ -14,6 +14,10 @@ public class ParticleCapMixin {
     private void pvpclient$filterAmbientParticles(Particle particle, CallbackInfo ci) {
         if (!ModConfig.INSTANCE.ambientParticleFilter || particle == null) return;
         String name = particle.getClass().getSimpleName();
+        // Always allow combat & crit particles
+        if (ModConfig.INSTANCE.forceCritParticles && (name.contains("Crit") || name.contains("Enchant") || name.contains("Damage"))) {
+            return;
+        }
         if (name.contains("Smoke") || name.contains("Campfire") || name.contains("Drip") || name.contains("Bubble") || name.contains("Splash") || name.contains("WaterDrop")) {
             ci.cancel();
         }

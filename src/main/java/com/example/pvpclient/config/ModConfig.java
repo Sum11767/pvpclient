@@ -10,6 +10,14 @@ import java.io.FileWriter;
 import java.io.IOException;
 
 public class ModConfig {
+    public boolean potionTimers = true;
+    public boolean lowArmorAlert = true;
+    public boolean lowShield = true;
+    public boolean customCrosshair = false;
+    public boolean freelook = true;
+    public boolean deathCoords = true;
+    public boolean showHitboxes = false;
+    public boolean forceCritParticles = true;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final File CONFIG_FILE = new File(FabricLoader.getInstance().getConfigDir().toFile(), "pvpclient.json");
 

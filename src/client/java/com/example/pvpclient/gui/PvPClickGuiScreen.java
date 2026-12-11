@@ -18,6 +18,10 @@ public class PvPClickGuiScreen extends Screen {
 
     @Override
     protected void init() {
+        this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+            net.minecraft.network.chat.Component.literal("⚙ Extra Features"),
+            btn -> { if (this.minecraft != null) this.minecraft.setScreen(new com.example.pvpclient.gui.PvPExtraOptionsScreen(this)); }
+        ).bounds(this.width - 120, 8, 112, 20).build());
         ModConfig cfg = ModConfig.INSTANCE;
         int centerX = this.width / 2;
         int rowStep = this.height < 260 ? 19 : 21;
