@@ -1,19 +1,37 @@
 package com.example.pvpclient;
 
 import com.example.pvpclient.config.ModConfig;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class PvPExtraHud {
     private static final EquipmentSlot[] ARMOR_SLOTS = {
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
+
+    private static class PoiMarker {
+        final String label;
+        final int wx;
+        final int wz;
+        final int color;
+
+        PoiMarker(String label, int wx, int wz, int color) {
+            this.label = label;
+            this.wx = wx;
+            this.wz = wz;
+            this.color = color;
+        }
+    }
 
     public static void render(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
@@ -68,47 +86,121 @@ public class PvPExtraHud {
             graphics.fill(cx, cy, cx + 1, cy + 1, 0xFFFFFFFF);
         }
 
-        // 4. Minimap HUD (top-right radar/terrain box)
+        // 4. Classic Minimap HUD (loaded terrain, chunk grid, compass & structures/POIs)
         if (cfg.minimapEnabled) {
-            int size = 64;
-            int mx = w - size - 8;
-            int my = 8;
+            int mapSize = 76;
+            int worldSpan = 96; // covers +-48 blocks around player
+            int halfSpan = worldSpan / 2;
+            int mx = w - mapSize - 10;
+            int my = 12;
             int px = mc.player.getBlockX();
             int pz = mc.player.getBlockZ();
             int py = mc.player.getBlockY();
 
-            graphics.fill(mx - 2, my - 2, mx + size + 2, my + size + 2, 0xCC101418);
-            graphics.fill(mx - 1, my - 1, mx + size + 1, my + size + 1, 0xFF00FFFF);
+            // Outer bezel & dark radar backing
+            graphics.fill(mx - 2, my - 2, mx + mapSize + 2, my + mapSize + 2, 0xE611161D);
+            graphics.fill(mx - 1, my - 1, mx + mapSize + 1, my + mapSize + 1, 0xFF3A4B5C);
 
-            int half = size / 2;
-            for (int dx = -half; dx < half; dx++) {
-                for (int dz = -half; dz < half; dz++) {
+            List<PoiMarker> pois = new ArrayList<>();
+            boolean foundPortal = false;
+            boolean foundStronghold = false;
+            boolean foundVillage = false;
+
+            for (int pyIdx = 0; pyIdx < mapSize; pyIdx++) {
+                int dz = -halfSpan + (pyIdx * worldSpan) / mapSize;
+                int wz = pz + dz;
+                for (int pxIdx = 0; pxIdx < mapSize; pxIdx++) {
+                    int dx = -halfSpan + (pxIdx * worldSpan) / mapSize;
                     int wx = px + dx;
-                    int wz = pz + dz;
-                    int topY = mc.level.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
+
+                    int chunkX = Math.floorDiv(wx, 16);
+                    int chunkZ = Math.floorDiv(wz, 16);
+                    LevelChunk chunk = mc.level.getChunkSource().getChunk(chunkX, chunkZ, false);
+
+                    int drawX = mx + pxIdx;
+                    int drawY = my + pyIdx;
+
+                    if (chunk == null) {
+                        graphics.fill(drawX, drawY, drawX + 1, drawY + 1, 0xFF182028);
+                        continue;
+                    }
+
+                    int topY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, wx & 15, wz & 15) - 1;
                     BlockPos pos = new BlockPos(wx, Math.max(mc.level.getMinY(), topY), wz);
-                    BlockState state = mc.level.getBlockState(pos);
+                    BlockState state = chunk.getBlockState(pos);
                     int mapColor = state.getMapColor(mc.level, pos).col;
                     if (mapColor == 0) {
-                        mapColor = 0x263238;
+                        mapColor = 0x2B3946;
                     }
-                    int shade = topY > py ? 235 : (topY < py ? 185 : 215);
-                    int r = (((mapColor >> 16) & 0xFF) * shade) / 255;
-                    int g = (((mapColor >> 8) & 0xFF) * shade) / 255;
-                    int b = ((mapColor & 0xFF) * shade) / 255;
-                    int argb = 0xFF000000 | (r << 16) | (g << 8) | b;
-                    graphics.fill(mx + half + dx, my + half + dz, mx + half + dx + 1, my + half + dz + 1, argb);
+
+                    // Subtle height & chunk border shading like standard minimap mods
+                    int heightDelta = Math.max(-12, Math.min(12, topY - py));
+                    int shade = 212 + heightDelta * 3;
+                    boolean onChunkBorder = ((wx & 15) == 0) || ((wz & 15) == 0);
+                    if (onChunkBorder) {
+                        shade -= 24;
+                    }
+
+                    int r = Math.max(0, Math.min(255, (((mapColor >> 16) & 0xFF) * shade) / 255));
+                    int g = Math.max(0, Math.min(255, (((mapColor >> 8) & 0xFF) * shade) / 255));
+                    int b = Math.max(0, Math.min(255, ((mapColor & 0xFF) * shade) / 255));
+                    graphics.fill(drawX, drawY, drawX + 1, drawY + 1, 0xFF000000 | (r << 16) | (g << 8) | b);
+
+                    // Sample structure / landmark blocks in loaded chunks
+                    if (!foundPortal && (state.is(Blocks.OBSIDIAN) || state.is(Blocks.NETHER_PORTAL))) {
+                        foundPortal = true;
+                        pois.add(new PoiMarker("Portal", wx, wz, 0xFFC040FF));
+                    } else if (!foundStronghold && (state.is(Blocks.END_PORTAL_FRAME) || state.is(Blocks.END_PORTAL))) {
+                        foundStronghold = true;
+                        pois.add(new PoiMarker("Stronghold", wx, wz, 0xFF40FFB0));
+                    } else if (!foundVillage && (state.is(Blocks.BELL) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.BREWING_STAND))) {
+                        foundVillage = true;
+                        pois.add(new PoiMarker("Village", wx, wz, 0xFFFFD54F));
+                    }
                 }
             }
 
-            int centerX = mx + half;
-            int centerY = my + half;
-            graphics.fill(centerX - 1, centerY - 1, centerX + 2, centerY + 2, 0xFFFF3333);
+            // Plot structure / landmark markers inside map bounds
+            String nearestLabel = null;
+            int nearestDist = Integer.MAX_VALUE;
+            for (PoiMarker poi : pois) {
+                int relX = ((poi.wx - px + halfSpan) * mapSize) / worldSpan;
+                int relY = ((poi.wz - pz + halfSpan) * mapSize) / worldSpan;
+                if (relX >= 2 && relX < mapSize - 2 && relY >= 2 && relY < mapSize - 2) {
+                    int sx = mx + relX;
+                    int sy = my + relY;
+                    graphics.fill(sx - 2, sy - 2, sx + 2, sy + 2, 0xFF000000);
+                    graphics.fill(sx - 1, sy - 1, sx + 1, sy + 1, poi.color);
+                }
+                int dist = (int) Math.hypot(poi.wx - px, poi.wz - pz);
+                if (dist < nearestDist) {
+                    nearestDist = dist;
+                    nearestLabel = poi.label + " (" + dist + "m)";
+                }
+            }
+
+            // Compass labels around minimap frame
+            graphics.drawCenteredString(mc.font, "N", mx + mapSize / 2, my - 10, 0xFF70E8FF);
+            graphics.drawCenteredString(mc.font, "S", mx + mapSize / 2, my + mapSize + 3, 0xFFA0B4C8);
+            graphics.drawString(mc.font, "W", mx - 9, my + mapSize / 2 - 4, 0xFFA0B4C8);
+            graphics.drawString(mc.font, "E", mx + mapSize + 4, my + mapSize / 2 - 4, 0xFFA0B4C8);
+
+            // Player center marker + facing indicator
+            int cx = mx + mapSize / 2;
+            int cy = my + mapSize / 2;
             double yawRad = Math.toRadians(mc.player.getYRot());
-            int tipX = centerX - (int) Math.round(Math.sin(yawRad) * 5.0);
-            int tipY = centerY + (int) Math.round(Math.cos(yawRad) * 5.0);
+            int tipX = cx - (int) Math.round(Math.sin(yawRad) * 5.0);
+            int tipY = cy + (int) Math.round(Math.cos(yawRad) * 5.0);
             graphics.fill(tipX - 1, tipY - 1, tipX + 1, tipY + 1, 0xFFFFFFFF);
-            graphics.drawCenteredString(mc.font, px + ", " + pz, mx + half, my + size + 4, 0xE0F7FA);
+            graphics.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0xFF000000);
+            graphics.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFFF4444);
+
+            // Coords & nearest detected feature below compass
+            int infoY = my + mapSize + 13;
+            graphics.drawCenteredString(mc.font, px + ", " + py + ", " + pz, mx + mapSize / 2, infoY, 0xFFE6F7FF);
+            if (nearestLabel != null) {
+                graphics.drawCenteredString(mc.font, nearestLabel, mx + mapSize / 2, infoY + 10, 0xFFFFE082);
+            }
         }
     }
 }
