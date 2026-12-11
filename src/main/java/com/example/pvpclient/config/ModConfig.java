@@ -15,6 +15,7 @@ public class ModConfig {
 
     public static ModConfig INSTANCE = new ModConfig();
 
+    // Combat & Movement Toggles
     public boolean toggleSprint = true;
     public boolean toggleSneak = false;
     public boolean targetCrosshair = false;
@@ -22,18 +23,22 @@ public class ModConfig {
     public boolean zoomEnabled = true;
     public boolean showTotemAnimation = true;
 
+    // Visual & QoL Toggles
     public boolean fullbright = true;
     public boolean removeFog = true;
     public boolean noRain = true;
     public boolean shulkerPreview = true;
     public int clientTimeMode = 0;
 
+    // Performance Boost Toggles (Options -> Video Settings)
     public boolean fastMath = true;
     public boolean entityCulling = true;
     public boolean minimalParticles = false;
     public boolean cullBlockEntities = false;
 
+    // HUD Toggles & Global HUD Scale
     public boolean hudEnabled = true;
+    public float hudScale = 0.85f;
     public boolean showFps = true;
     public boolean showCps = true;
     public boolean showArmor = true;
@@ -47,22 +52,24 @@ public class ModConfig {
     public boolean showCombo = false;
     public boolean showConsumables = false;
 
+    // Sliders
     public float fireHeight = 0.35f;
     public float shieldScale = 0.65f;
     public float crosshairScale = 1.0f;
 
-    public int fpsX = 6, fpsY = 6;
-    public int cpsX = 6, cpsY = 23;
-    public int pingX = 6, pingY = 40;
-    public int coordsX = 6, coordsY = 57;
-    public int totemX = 6, totemY = 74;
-    public int sprintX = 6, sprintY = 95;
-    public int reachX = 6, reachY = 112;
-    public int comboX = 6, comboY = 129;
-    public int consumablesX = 6, consumablesY = 146;
-    public int potionX = 6, potionY = 166;
-    public int armorX = 6, armorY = 215;
-    public int keystrokesX = 6, keystrokesY = 290;
+    // Compact Default HUD Positions (fit cleanly on any screen)
+    public int fpsX = 5, fpsY = 5;
+    public int cpsX = 5, cpsY = 19;
+    public int pingX = 5, pingY = 33;
+    public int coordsX = 5, coordsY = 47;
+    public int totemX = 5, totemY = 61;
+    public int sprintX = 5, sprintY = 78;
+    public int reachX = 5, reachY = 92;
+    public int comboX = 5, comboY = 106;
+    public int consumablesX = 5, consumablesY = 120;
+    public int potionX = 5, potionY = 138;
+    public int armorX = 5, armorY = 180;
+    public int keystrokesX = 5, keystrokesY = 242;
 
     public static void load() {
         if (CONFIG_FILE.exists()) {
@@ -70,6 +77,9 @@ public class ModConfig {
                 ModConfig loaded = GSON.fromJson(reader, ModConfig.class);
                 if (loaded != null) {
                     INSTANCE = loaded;
+                    if (INSTANCE.hudScale < 0.4f || INSTANCE.hudScale > 2.0f) {
+                        INSTANCE.hudScale = 0.85f;
+                    }
                 }
             } catch (Exception e) {
                 e.printStackTrace();

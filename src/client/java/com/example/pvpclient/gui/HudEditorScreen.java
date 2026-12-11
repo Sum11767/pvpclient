@@ -21,36 +21,40 @@ public class HudEditorScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addRenderableWidget(Button.builder(Component.literal("Reset Positions"), btn -> {
+        this.addRenderableWidget(Button.builder(Component.literal("Reset Layout & Size"), btn -> {
             ModConfig c = ModConfig.INSTANCE;
-            c.fpsX = 6; c.fpsY = 6;
-            c.cpsX = 6; c.cpsY = 23;
-            c.pingX = 6; c.pingY = 40;
-            c.coordsX = 6; c.coordsY = 57;
-            c.totemX = 6; c.totemY = 74;
-            c.sprintX = 6; c.sprintY = 95;
-            c.reachX = 6; c.reachY = 112;
-            c.comboX = 6; c.comboY = 129;
-            c.consumablesX = 6; c.consumablesY = 146;
-            c.potionX = 6; c.potionY = 166;
-            c.armorX = 6; c.armorY = 215;
-            c.keystrokesX = 6; c.keystrokesY = 290;
+            c.hudScale = 0.85f;
+            c.fpsX = 5; c.fpsY = 5;
+            c.cpsX = 5; c.cpsY = 19;
+            c.pingX = 5; c.pingY = 33;
+            c.coordsX = 5; c.coordsY = 47;
+            c.totemX = 5; c.totemY = 61;
+            c.sprintX = 5; c.sprintY = 78;
+            c.reachX = 5; c.reachY = 92;
+            c.comboX = 5; c.comboY = 106;
+            c.consumablesX = 5; c.consumablesY = 120;
+            c.potionX = 5; c.potionY = 138;
+            c.armorX = 5; c.armorY = 180;
+            c.keystrokesX = 5; c.keystrokesY = 242;
             ModConfig.save();
-        }).bounds(this.width / 2 - 115, this.height - 28, 110, 20).build());
+        }).bounds(this.width / 2 - 125, this.height - 26, 120, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Save & Back"), btn -> {
             ModConfig.save();
             if (this.minecraft != null) this.minecraft.setScreen(this.parent);
-        }).bounds(this.width / 2 + 5, this.height - 28, 110, 20).build());
+        }).bounds(this.width / 2 + 5, this.height - 26, 120, 20).build());
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         PvPHudRenderer.render(g, true);
-        g.drawCenteredString(this.font, "Click and drag any enabled HUD box to move it", this.width / 2, 10, 0xFF55FFFF);
-
         ModConfig c = ModConfig.INSTANCE;
+        g.drawCenteredString(this.font, String.format("Drag boxes to move | Scroll wheel to resize (%.2fx)", c.hudScale), this.width / 2, 8, 0xFF55FFFF);
+
+        float s = Math.max(0.45f, Math.min(1.6f, c.hudScale));
+        g.pose().pushMatrix();
+        g.pose().scale(s, s);
         if (c.showFps) drawBoxOutline(g, c.fpsX, c.fpsY, 56, 14);
         if (c.showCps) drawBoxOutline(g, c.cpsX, c.cpsY, 66, 14);
         if (c.showPing) drawBoxOutline(g, c.pingX, c.pingY, 66, 14);
@@ -63,6 +67,7 @@ public class HudEditorScreen extends Screen {
         if (c.showPotionEffects) drawBoxOutline(g, c.potionX, c.potionY, 82, 42);
         if (c.showArmor) drawBoxOutline(g, c.armorX, c.armorY, 76, 68);
         if (c.showKeystrokes) drawBoxOutline(g, c.keystrokesX, c.keystrokesY, 64, 76);
+        g.pose().popMatrix();
     }
 
     private void drawBoxOutline(GuiGraphics g, int x, int y, int w, int h) {
@@ -74,11 +79,21 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        ModConfig c = ModConfig.INSTANCE;
+        float delta = scrollY > 0 ? 0.05f : -0.05f;
+        c.hudScale = Math.max(0.45f, Math.min(1.60f, Math.round((c.hudScale + delta) * 20f) / 20f));
+        ModConfig.save();
+        return true;
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
-            int mx = (int) event.x();
-            int my = (int) event.y();
             ModConfig c = ModConfig.INSTANCE;
+            float s = Math.max(0.45f, Math.min(1.6f, c.hudScale));
+            int mx = (int) (event.x() / s);
+            int my = (int) (event.y() / s);
             if (c.showKeystrokes && hit(mx, my, c.keystrokesX, c.keystrokesY, 64, 76)) return startDrag("keystrokes", mx, my, c.keystrokesX, c.keystrokesY);
             if (c.showArmor && hit(mx, my, c.armorX, c.armorY, 76, 68)) return startDrag("armor", mx, my, c.armorX, c.armorY);
             if (c.showPotionEffects && hit(mx, my, c.potionX, c.potionY, 82, 42)) return startDrag("potion", mx, my, c.potionX, c.potionY);
@@ -109,9 +124,12 @@ public class HudEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (this.dragging != null && event.button() == 0) {
-            int nx = Math.max(0, Math.min(this.width - 20, (int) event.x() - dragOffsetX));
-            int ny = Math.max(0, Math.min(this.height - 14, (int) event.y() - dragOffsetY));
             ModConfig c = ModConfig.INSTANCE;
+            float s = Math.max(0.45f, Math.min(1.6f, c.hudScale));
+            int maxW = (int) (this.width / s) - 20;
+            int maxH = (int) (this.height / s) - 14;
+            int nx = Math.max(0, Math.min(maxW, (int) (event.x() / s) - dragOffsetX));
+            int ny = Math.max(0, Math.min(maxH, (int) (event.y() / s) - dragOffsetY));
             switch (this.dragging) {
                 case "fps" -> { c.fpsX = nx; c.fpsY = ny; }
                 case "cps" -> { c.cpsX = nx; c.cpsY = ny; }

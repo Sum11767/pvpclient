@@ -163,26 +163,35 @@ public class PvPHudRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || (mc.options.hideGui && !editorPreview)) return;
 
+        float scale = Math.max(0.45f, Math.min(1.6f, cfg.hudScale));
+        int maxW = (int) (g.guiWidth() / scale);
+        int maxH = (int) (g.guiHeight() / scale);
+
+        g.pose().pushMatrix();
+        g.pose().scale(scale, scale);
+
         Font font = mc.font;
         int bg = 0x75000000;
 
-        if (cfg.showFps) drawTag(g, font, cachedFps, cfg.fpsX, cfg.fpsY, cachedFpsW, 0xFF55FFFF, bg);
-        if (cfg.showCps) drawTag(g, font, cachedCps, cfg.cpsX, cfg.cpsY, cachedCpsW, 0xFFFFFFFF, bg);
-        if (cfg.showPing) drawTag(g, font, cachedPing, cfg.pingX, cfg.pingY, cachedPingW, 0xFF55FF55, bg);
-        if (cfg.showCoords) drawTag(g, font, cachedCoords, cfg.coordsX, cfg.coordsY, cachedCoordsW, 0xFFFFFF55, bg);
+        if (cfg.showFps) drawTag(g, font, cachedFps, clampX(cfg.fpsX, cachedFpsW, maxW), clampY(cfg.fpsY, 14, maxH), cachedFpsW, 0xFF55FFFF, bg);
+        if (cfg.showCps) drawTag(g, font, cachedCps, clampX(cfg.cpsX, cachedCpsW, maxW), clampY(cfg.cpsY, 14, maxH), cachedCpsW, 0xFFFFFFFF, bg);
+        if (cfg.showPing) drawTag(g, font, cachedPing, clampX(cfg.pingX, cachedPingW, maxW), clampY(cfg.pingY, 14, maxH), cachedPingW, 0xFF55FF55, bg);
+        if (cfg.showCoords) drawTag(g, font, cachedCoords, clampX(cfg.coordsX, cachedCoordsW, maxW), clampY(cfg.coordsY, 14, maxH), cachedCoordsW, 0xFFFFFF55, bg);
         if (cfg.showTotemCount) {
-            g.fill(cfg.totemX, cfg.totemY, cfg.totemX + 44, cfg.totemY + 18, bg);
-            g.renderItem(TOTEM_ICON, cfg.totemX + 2, cfg.totemY + 1);
-            g.drawString(font, cachedTotems, cfg.totemX + 22, cfg.totemY + 5, cachedTotemColor, true);
+            int tx = clampX(cfg.totemX, 44, maxW);
+            int ty = clampY(cfg.totemY, 18, maxH);
+            g.fill(tx, ty, tx + 44, ty + 18, bg);
+            g.renderItem(TOTEM_ICON, tx + 2, ty + 1);
+            g.drawString(font, cachedTotems, tx + 22, ty + 5, cachedTotemColor, true);
         }
         if (cfg.showSprintHud && (cfg.toggleSprint || cfg.toggleSneak)) {
-            drawTag(g, font, cachedSprint, cfg.sprintX, cfg.sprintY, cachedSprintW, 0xFF55FFFF, bg);
+            drawTag(g, font, cachedSprint, clampX(cfg.sprintX, cachedSprintW, maxW), clampY(cfg.sprintY, 14, maxH), cachedSprintW, 0xFF55FFFF, bg);
         }
-        if (cfg.showReach) drawTag(g, font, cachedReach, cfg.reachX, cfg.reachY, cachedReachW, 0xFFFFAA55, bg);
-        if (cfg.showCombo) drawTag(g, font, cachedCombo, cfg.comboX, cfg.comboY, cachedComboW, 0xFFFF5555, bg);
+        if (cfg.showReach) drawTag(g, font, cachedReach, clampX(cfg.reachX, cachedReachW, maxW), clampY(cfg.reachY, 14, maxH), cachedReachW, 0xFFFFAA55, bg);
+        if (cfg.showCombo) drawTag(g, font, cachedCombo, clampX(cfg.comboX, cachedComboW, maxW), clampY(cfg.comboY, 14, maxH), cachedComboW, 0xFFFF5555, bg);
         if (cfg.showConsumables) {
-            int cx = cfg.consumablesX;
-            int cy = cfg.consumablesY;
+            int cx = clampX(cfg.consumablesX, 114, maxW);
+            int cy = clampY(cfg.consumablesY, 18, maxH);
             g.fill(cx, cy, cx + 114, cy + 18, bg);
             g.renderItem(PEARL_ICON, cx + 2, cy + 1);
             g.drawString(font, cachedPearls, cx + 20, cy + 5, 0xFF55FFFF, true);
@@ -192,35 +201,49 @@ public class PvPHudRenderer {
             g.drawString(font, cachedXp, cx + 92, cy + 5, 0xFF55FF55, true);
         }
         if (cfg.showPotionEffects) {
+            int px = clampX(cfg.potionX, cachedPotionW, maxW);
+            int py = clampY(cfg.potionY, 42, maxH);
             if (!cachedPotions.isEmpty()) {
-                int py = cfg.potionY;
                 for (String line : cachedPotions) {
-                    g.fill(cfg.potionX, py, cfg.potionX + cachedPotionW, py + 13, bg);
-                    g.drawString(font, line, cfg.potionX + 4, py + 2, 0xFFFFAAFF, true);
+                    g.fill(px, py, px + cachedPotionW, py + 13, bg);
+                    g.drawString(font, line, px + 4, py + 2, 0xFFFFAAFF, true);
                     py += 14;
                 }
             } else if (editorPreview) {
-                drawTag(g, font, "Speed II 1:30", cfg.potionX, cfg.potionY, 82, 0xFFFFAAFF, bg);
+                drawTag(g, font, "Speed II 1:30", px, py, 82, 0xFFFFAAFF, bg);
             }
         }
         if (cfg.showArmor) {
-            int ay = cfg.armorY;
+            int ax = clampX(cfg.armorX, 76, maxW);
+            int ay = clampY(cfg.armorY, 68, maxH);
             boolean anyArmor = false;
             for (int i = 0; i < 4; i++) {
                 if (cachedArmorLabels[i] != null) {
                     anyArmor = true;
-                    g.renderItem(cachedArmorStacks[i], cfg.armorX, ay);
-                    g.drawString(font, cachedArmorLabels[i], cfg.armorX + 19, ay + 4, cachedArmorColors[i], true);
+                    g.renderItem(cachedArmorStacks[i], ax, ay);
+                    g.drawString(font, cachedArmorLabels[i], ax + 19, ay + 4, cachedArmorColors[i], true);
                     ay += 17;
                 }
             }
             if (!anyArmor && editorPreview) {
-                drawTag(g, font, "Armor HUD", cfg.armorX, cfg.armorY, 72, 0xFF55FF55, bg);
+                drawTag(g, font, "Armor HUD", ax, ay, 72, 0xFF55FF55, bg);
             }
         }
         if (cfg.showKeystrokes) {
-            renderKeystrokes(g, mc, font, cfg.keystrokesX, cfg.keystrokesY);
+            int kx = clampX(cfg.keystrokesX, 64, maxW);
+            int ky = clampY(cfg.keystrokesY, 76, maxH);
+            renderKeystrokes(g, mc, font, kx, ky);
         }
+
+        g.pose().popMatrix();
+    }
+
+    private static int clampX(int x, int w, int maxW) {
+        return Math.max(0, Math.min(Math.max(0, maxW - w), x));
+    }
+
+    private static int clampY(int y, int h, int maxH) {
+        return Math.max(0, Math.min(Math.max(0, maxH - h), y));
     }
 
     private static void drawTag(GuiGraphics g, Font font, String text, int x, int y, int w, int color, int bg) {

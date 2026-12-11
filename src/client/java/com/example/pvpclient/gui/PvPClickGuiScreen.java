@@ -20,86 +20,88 @@ public class PvPClickGuiScreen extends Screen {
     protected void init() {
         ModConfig cfg = ModConfig.INSTANCE;
         int centerX = this.width / 2;
+        int rowStep = this.height < 260 ? 19 : 21;
 
         this.addRenderableWidget(Button.builder(Component.literal(activeTab == 0 ? "[Combat]" : "Combat"), btn -> {
             activeTab = 0;
             this.rebuildWidgets();
-        }).bounds(centerX - 155, 16, 100, 20).build());
+        }).bounds(centerX - 155, 12, 100, 18).build());
 
         this.addRenderableWidget(Button.builder(Component.literal(activeTab == 1 ? "[Visuals]" : "Visuals"), btn -> {
             activeTab = 1;
             this.rebuildWidgets();
-        }).bounds(centerX - 50, 16, 100, 20).build());
+        }).bounds(centerX - 50, 12, 100, 18).build());
 
         this.addRenderableWidget(Button.builder(Component.literal(activeTab == 2 ? "[HUD]" : "HUD"), btn -> {
             activeTab = 2;
             this.rebuildWidgets();
-        }).bounds(centerX + 55, 16, 100, 20).build());
+        }).bounds(centerX + 55, 12, 100, 18).build());
 
         int col1 = centerX - 155;
         int col2 = centerX + 5;
-        int y = 46;
+        int y = 36;
 
         if (activeTab == 0) {
             addToggle(col1, y, "Toggle Sprint", () -> cfg.toggleSprint, v -> cfg.toggleSprint = v);
             addToggle(col2, y, "Toggle Sneak", () -> cfg.toggleSneak, v -> cfg.toggleSneak = v);
-            y += 24;
+            y += rowStep;
             addToggle(col1, y, "Red Hitbox Crosshair", () -> cfg.targetCrosshair, v -> cfg.targetCrosshair = v);
             addToggle(col2, y, "No Hurt Cam", () -> cfg.noHurtCam, v -> cfg.noHurtCam = v);
-            y += 24;
+            y += rowStep;
             addToggle(col1, y, "C-Key Zoom", () -> cfg.zoomEnabled, v -> cfg.zoomEnabled = v);
             addToggle(col2, y, "Totem Pop Anim", () -> cfg.showTotemAnimation, v -> cfg.showTotemAnimation = v);
-            y += 30;
+            y += rowStep + 4;
 
             int sliderX = centerX - 100;
             addSlider(sliderX, y, "Crosshair Scale", 0.3f, 2.5f, cfg.crosshairScale, v -> cfg.crosshairScale = v);
-            y += 24;
+            y += rowStep;
             addSlider(sliderX, y, "Shield Scale", 0.3f, 1.2f, cfg.shieldScale, v -> cfg.shieldScale = v);
         } else if (activeTab == 1) {
             addToggle(col1, y, "Fullbright", () -> cfg.fullbright, v -> cfg.fullbright = v);
             addToggle(col2, y, "Remove Fog", () -> cfg.removeFog, v -> cfg.removeFog = v);
-            y += 24;
+            y += rowStep;
             addToggle(col1, y, "No Rain", () -> cfg.noRain, v -> cfg.noRain = v);
             addToggle(col2, y, "Shulker Preview", () -> cfg.shulkerPreview, v -> cfg.shulkerPreview = v);
-            y += 24;
+            y += rowStep;
             this.addRenderableWidget(Button.builder(timeModeText(cfg.clientTimeMode), btn -> {
                 cfg.clientTimeMode = (cfg.clientTimeMode + 1) % 4;
                 ModConfig.save();
                 btn.setMessage(timeModeText(cfg.clientTimeMode));
-            }).bounds(col1, y, 310, 20).build());
-            y += 30;
+            }).bounds(col1, y, 310, 18).build());
+            y += rowStep + 4;
 
             int sliderX = centerX - 100;
             addSlider(sliderX, y, "Fire Height", 0.0f, 1.0f, cfg.fireHeight, v -> cfg.fireHeight = v);
         } else {
             addToggle(col1, y, "HUD Master", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v);
             addToggle(col2, y, "Show FPS", () -> cfg.showFps, v -> cfg.showFps = v);
-            y += 22;
+            y += rowStep;
             addToggle(col1, y, "Show CPS", () -> cfg.showCps, v -> cfg.showCps = v);
             addToggle(col2, y, "Show Ping", () -> cfg.showPing, v -> cfg.showPing = v);
-            y += 22;
+            y += rowStep;
             addToggle(col1, y, "Show Coords", () -> cfg.showCoords, v -> cfg.showCoords = v);
             addToggle(col2, y, "Keystrokes", () -> cfg.showKeystrokes, v -> cfg.showKeystrokes = v);
-            y += 22;
+            y += rowStep;
             addToggle(col1, y, "Show Armor", () -> cfg.showArmor, v -> cfg.showArmor = v);
             addToggle(col2, y, "Totem Count", () -> cfg.showTotemCount, v -> cfg.showTotemCount = v);
-            y += 22;
+            y += rowStep;
             addToggle(col1, y, "Potion HUD", () -> cfg.showPotionEffects, v -> cfg.showPotionEffects = v);
             addToggle(col2, y, "Sprint HUD", () -> cfg.showSprintHud, v -> cfg.showSprintHud = v);
-            y += 22;
+            y += rowStep;
             addToggle(col1, y, "Reach Display", () -> cfg.showReach, v -> cfg.showReach = v);
             addToggle(col2, y, "Combo Counter", () -> cfg.showCombo, v -> cfg.showCombo = v);
-            y += 22;
+            y += rowStep;
             addToggle(col1, y, "Pearl/Gapple/XP", () -> cfg.showConsumables, v -> cfg.showConsumables = v);
+            addSlider(col2, y, "HUD Size", 0.45f, 1.60f, cfg.hudScale, v -> cfg.hudScale = v);
         }
 
-        int footerY = this.height - 28;
+        int footerY = this.height - 24;
         this.addRenderableWidget(Button.builder(Component.literal("Edit HUD Positions"), btn -> {
             if (this.minecraft != null) this.minecraft.setScreen(new HudEditorScreen(this));
-        }).bounds(centerX - 155, footerY, 150, 20).build());
+        }).bounds(centerX - 155, footerY, 150, 18).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Done"), btn -> this.onClose())
-                .bounds(centerX + 5, footerY, 150, 20)
+                .bounds(centerX + 5, footerY, 150, 18)
                 .build());
     }
 
@@ -119,7 +121,7 @@ public class PvPClickGuiScreen extends Screen {
             setter.accept(next);
             ModConfig.save();
             btn.setMessage(toggleText(label, next));
-        }).bounds(x, y, 150, 20).build());
+        }).bounds(x, y, 150, 18).build());
     }
 
     private Component toggleText(String label, boolean on) {
@@ -127,8 +129,8 @@ public class PvPClickGuiScreen extends Screen {
     }
 
     private void addSlider(int x, int y, String label, float min, float max, float current, Consumer<Float> setter) {
-        double norm = (current - min) / (max - min);
-        this.addRenderableWidget(new AbstractSliderButton(x, y, 200, 20, Component.empty(), norm) {
+        double norm = Math.max(0.0, Math.min(1.0, (current - min) / (max - min)));
+        this.addRenderableWidget(new AbstractSliderButton(x, y, 150, 18, Component.empty(), norm) {
             { updateMessage(); }
 
             @Override
