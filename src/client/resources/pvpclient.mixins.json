@@ -3,14 +3,15 @@
   "package": "com.example.pvpclient.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "FogRendererMixin",
     "GameRendererMixin",
     "GuiMixin",
     "ItemInHandRendererMixin",
     "LevelRendererMixin",
     "LightmapTextureManagerMixin",
     "MouseHandlerMixin",
-    "ScreenEffectRendererMixin",
-    "FogRendererMixin"
+    "ParticleEngineMixin",
+    "ScreenEffectRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

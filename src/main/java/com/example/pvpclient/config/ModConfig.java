@@ -15,24 +15,34 @@ public class ModConfig {
 
     public static ModConfig INSTANCE = new ModConfig();
 
-    // Feature Toggles
+    // Core Visual & Movement Toggles
     public boolean fullbright = true;
     public boolean removeFog = true;
     public boolean noRain = true;
     public boolean toggleSprint = true;
-    public boolean hudEnabled = true;
+    public boolean toggleSneak = false;
+    public boolean noHurtCam = false;
+    public boolean targetCrosshair = false;
+    public boolean zoomEnabled = true;
+    public boolean minimalParticles = false;
+    // 0 = OFF, 1 = Day, 2 = Sunset, 3 = Midnight
+    public int clientTimeMode = 0;
 
     // HUD Toggles
+    public boolean hudEnabled = true;
     public boolean showFps = true;
     public boolean showCps = true;
     public boolean showArmor = true;
     public boolean showTotemCount = true;
     public boolean showPotionEffects = true;
     public boolean showTotemAnimation = true;
-    public boolean showKeystrokes = true;
+    public boolean showKeystrokes = false;
     public boolean showPing = true;
     public boolean showCoords = true;
     public boolean showSprintHud = true;
+    public boolean showReach = false;
+    public boolean showCombo = false;
+    public boolean showConsumables = false;
 
     // Sliders
     public float fireHeight = 0.35f;
@@ -46,9 +56,12 @@ public class ModConfig {
     public int coordsX = 6, coordsY = 57;
     public int totemX = 6, totemY = 74;
     public int sprintX = 6, sprintY = 95;
-    public int potionX = 6, potionY = 114;
-    public int armorX = 6, armorY = 175;
-    public int keystrokesX = 6, keystrokesY = 250;
+    public int reachX = 6, reachY = 112;
+    public int comboX = 6, comboY = 129;
+    public int consumablesX = 6, consumablesY = 146;
+    public int potionX = 6, potionY = 166;
+    public int armorX = 6, armorY = 215;
+    public int keystrokesX = 6, keystrokesY = 290;
 
     public static void load() {
         if (CONFIG_FILE.exists()) {

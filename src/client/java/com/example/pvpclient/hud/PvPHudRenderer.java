@@ -18,6 +18,9 @@ import java.util.List;
 
 public class PvPHudRenderer {
     private static final ItemStack TOTEM_ICON = new ItemStack(Items.TOTEM_OF_UNDYING);
+    private static final ItemStack PEARL_ICON = new ItemStack(Items.ENDER_PEARL);
+    private static final ItemStack GAPPLE_ICON = new ItemStack(Items.GOLDEN_APPLE);
+    private static final ItemStack XP_ICON = new ItemStack(Items.EXPERIENCE_BOTTLE);
     private static final EquipmentSlot[] ARMOR_SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
@@ -34,6 +37,13 @@ public class PvPHudRenderer {
     private static int cachedTotemColor = 0xFFFF5555;
     private static String cachedSprint = "[Sprinting (Toggled)]";
     private static int cachedSprintW = 112;
+    private static String cachedReach = "Reach: 0.00 b";
+    private static int cachedReachW = 76;
+    private static String cachedCombo = "Combo: 0";
+    private static int cachedComboW = 56;
+    private static String cachedPearls = "0";
+    private static String cachedGapples = "0";
+    private static String cachedXp = "0";
 
     private static final List<String> cachedPotions = new ArrayList<>();
     private static int cachedPotionW = 80;
@@ -79,14 +89,42 @@ public class PvPHudRenderer {
                     player.getBlockX(), player.getBlockY(), player.getBlockZ(), facing);
             cachedCoordsW = font.width(cachedCoords) + 8;
         }
-        if (cfg.showTotemCount) {
-            int totems = countTotems(player);
+        if (cfg.showSprintHud && (cfg.toggleSprint || cfg.toggleSneak)) {
+            if (cfg.toggleSneak && PvPClient.sneakToggled) {
+                cachedSprint = "[Sneaking (Toggled)]";
+            } else if (cfg.toggleSprint) {
+                cachedSprint = PvPClient.sprintToggled ? "[Sprinting (Toggled)]" : "[Sprint: Vanilla]";
+            } else {
+                cachedSprint = "[Sneak: Vanilla]";
+            }
+            cachedSprintW = font.width(cachedSprint) + 8;
+        }
+        if (cfg.showReach) {
+            double r = (System.currentTimeMillis() - PvPClient.lastHitTimeMs < 3500L) ? PvPClient.lastReachBlocks : 0.0;
+            cachedReach = String.format("Reach: %.2f b", r);
+            cachedReachW = font.width(cachedReach) + 8;
+        }
+        if (cfg.showCombo) {
+            int c = (System.currentTimeMillis() - PvPClient.lastHitTimeMs < 3500L) ? PvPClient.comboCount : 0;
+            cachedCombo = "Combo: " + c;
+            cachedComboW = font.width(cachedCombo) + 8;
+        }
+        if (cfg.showTotemCount || cfg.showConsumables) {
+            int totems = 0, pearls = 0, gapples = 0, xp = 0;
+            int size = player.getInventory().getContainerSize();
+            for (int i = 0; i < size; i++) {
+                ItemStack stack = player.getInventory().getItem(i);
+                if (stack.isEmpty()) continue;
+                if (stack.is(Items.TOTEM_OF_UNDYING)) totems += stack.getCount();
+                else if (stack.is(Items.ENDER_PEARL)) pearls += stack.getCount();
+                else if (stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE)) gapples += stack.getCount();
+                else if (stack.is(Items.EXPERIENCE_BOTTLE)) xp += stack.getCount();
+            }
             cachedTotems = String.valueOf(totems);
             cachedTotemColor = totems > 0 ? 0xFF55FF55 : 0xFFFF5555;
-        }
-        if (cfg.showSprintHud && cfg.toggleSprint) {
-            cachedSprint = PvPClient.sprintToggled ? "[Sprinting (Toggled)]" : "[Sprint: Vanilla]";
-            cachedSprintW = font.width(cachedSprint) + 8;
+            cachedPearls = String.valueOf(pearls);
+            cachedGapples = String.valueOf(gapples);
+            cachedXp = String.valueOf(xp);
         }
         if (cfg.showPotionEffects) {
             cachedPotions.clear();
@@ -128,25 +166,30 @@ public class PvPHudRenderer {
         Font font = mc.font;
         int bg = 0x75000000;
 
-        if (cfg.showFps) {
-            drawTag(g, font, cachedFps, cfg.fpsX, cfg.fpsY, cachedFpsW, 0xFF55FFFF, bg);
-        }
-        if (cfg.showCps) {
-            drawTag(g, font, cachedCps, cfg.cpsX, cfg.cpsY, cachedCpsW, 0xFFFFFFFF, bg);
-        }
-        if (cfg.showPing) {
-            drawTag(g, font, cachedPing, cfg.pingX, cfg.pingY, cachedPingW, 0xFF55FF55, bg);
-        }
-        if (cfg.showCoords) {
-            drawTag(g, font, cachedCoords, cfg.coordsX, cfg.coordsY, cachedCoordsW, 0xFFFFFF55, bg);
-        }
+        if (cfg.showFps) drawTag(g, font, cachedFps, cfg.fpsX, cfg.fpsY, cachedFpsW, 0xFF55FFFF, bg);
+        if (cfg.showCps) drawTag(g, font, cachedCps, cfg.cpsX, cfg.cpsY, cachedCpsW, 0xFFFFFFFF, bg);
+        if (cfg.showPing) drawTag(g, font, cachedPing, cfg.pingX, cfg.pingY, cachedPingW, 0xFF55FF55, bg);
+        if (cfg.showCoords) drawTag(g, font, cachedCoords, cfg.coordsX, cfg.coordsY, cachedCoordsW, 0xFFFFFF55, bg);
         if (cfg.showTotemCount) {
             g.fill(cfg.totemX, cfg.totemY, cfg.totemX + 44, cfg.totemY + 18, bg);
             g.renderItem(TOTEM_ICON, cfg.totemX + 2, cfg.totemY + 1);
             g.drawString(font, cachedTotems, cfg.totemX + 22, cfg.totemY + 5, cachedTotemColor, true);
         }
-        if (cfg.showSprintHud && cfg.toggleSprint) {
+        if (cfg.showSprintHud && (cfg.toggleSprint || cfg.toggleSneak)) {
             drawTag(g, font, cachedSprint, cfg.sprintX, cfg.sprintY, cachedSprintW, 0xFF55FFFF, bg);
+        }
+        if (cfg.showReach) drawTag(g, font, cachedReach, cfg.reachX, cfg.reachY, cachedReachW, 0xFFFFAA55, bg);
+        if (cfg.showCombo) drawTag(g, font, cachedCombo, cfg.comboX, cfg.comboY, cachedComboW, 0xFFFF5555, bg);
+        if (cfg.showConsumables) {
+            int cx = cfg.consumablesX;
+            int cy = cfg.consumablesY;
+            g.fill(cx, cy, cx + 114, cy + 18, bg);
+            g.renderItem(PEARL_ICON, cx + 2, cy + 1);
+            g.drawString(font, cachedPearls, cx + 20, cy + 5, 0xFF55FFFF, true);
+            g.renderItem(GAPPLE_ICON, cx + 38, cy + 1);
+            g.drawString(font, cachedGapples, cx + 56, cy + 5, 0xFFFFFF55, true);
+            g.renderItem(XP_ICON, cx + 74, cy + 1);
+            g.drawString(font, cachedXp, cx + 92, cy + 5, 0xFF55FF55, true);
         }
         if (cfg.showPotionEffects) {
             if (!cachedPotions.isEmpty()) {
@@ -209,17 +252,5 @@ public class PvPHudRenderer {
         int tx = x + (w - font.width(label)) / 2;
         int ty = y + (h - 8) / 2;
         g.drawString(font, label, tx, ty, fg, !pressed);
-    }
-
-    private static int countTotems(Player player) {
-        int count = 0;
-        int size = player.getInventory().getContainerSize();
-        for (int i = 0; i < size; i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (!stack.isEmpty() && stack.is(Items.TOTEM_OF_UNDYING)) {
-                count += stack.getCount();
-            }
-        }
-        return count;
     }
 }

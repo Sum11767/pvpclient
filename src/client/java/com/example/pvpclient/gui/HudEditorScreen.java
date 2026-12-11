@@ -29,9 +29,12 @@ public class HudEditorScreen extends Screen {
             c.coordsX = 6; c.coordsY = 57;
             c.totemX = 6; c.totemY = 74;
             c.sprintX = 6; c.sprintY = 95;
-            c.potionX = 6; c.potionY = 114;
-            c.armorX = 6; c.armorY = 175;
-            c.keystrokesX = 6; c.keystrokesY = 250;
+            c.reachX = 6; c.reachY = 112;
+            c.comboX = 6; c.comboY = 129;
+            c.consumablesX = 6; c.consumablesY = 146;
+            c.potionX = 6; c.potionY = 166;
+            c.armorX = 6; c.armorY = 215;
+            c.keystrokesX = 6; c.keystrokesY = 290;
             ModConfig.save();
         }).bounds(this.width / 2 - 115, this.height - 28, 110, 20).build());
 
@@ -45,7 +48,7 @@ public class HudEditorScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         PvPHudRenderer.render(g, true);
-        g.drawCenteredString(this.font, "Click and drag any HUD box to move it", this.width / 2, 10, 0xFF55FFFF);
+        g.drawCenteredString(this.font, "Click and drag any enabled HUD box to move it", this.width / 2, 10, 0xFF55FFFF);
 
         ModConfig c = ModConfig.INSTANCE;
         if (c.showFps) drawBoxOutline(g, c.fpsX, c.fpsY, 56, 14);
@@ -53,7 +56,10 @@ public class HudEditorScreen extends Screen {
         if (c.showPing) drawBoxOutline(g, c.pingX, c.pingY, 66, 14);
         if (c.showCoords) drawBoxOutline(g, c.coordsX, c.coordsY, 110, 14);
         if (c.showTotemCount) drawBoxOutline(g, c.totemX, c.totemY, 44, 18);
-        if (c.showSprintHud && c.toggleSprint) drawBoxOutline(g, c.sprintX, c.sprintY, 112, 14);
+        if (c.showSprintHud && (c.toggleSprint || c.toggleSneak)) drawBoxOutline(g, c.sprintX, c.sprintY, 112, 14);
+        if (c.showReach) drawBoxOutline(g, c.reachX, c.reachY, 76, 14);
+        if (c.showCombo) drawBoxOutline(g, c.comboX, c.comboY, 56, 14);
+        if (c.showConsumables) drawBoxOutline(g, c.consumablesX, c.consumablesY, 114, 18);
         if (c.showPotionEffects) drawBoxOutline(g, c.potionX, c.potionY, 82, 42);
         if (c.showArmor) drawBoxOutline(g, c.armorX, c.armorY, 76, 68);
         if (c.showKeystrokes) drawBoxOutline(g, c.keystrokesX, c.keystrokesY, 64, 76);
@@ -76,7 +82,10 @@ public class HudEditorScreen extends Screen {
             if (c.showKeystrokes && hit(mx, my, c.keystrokesX, c.keystrokesY, 64, 76)) return startDrag("keystrokes", mx, my, c.keystrokesX, c.keystrokesY);
             if (c.showArmor && hit(mx, my, c.armorX, c.armorY, 76, 68)) return startDrag("armor", mx, my, c.armorX, c.armorY);
             if (c.showPotionEffects && hit(mx, my, c.potionX, c.potionY, 82, 42)) return startDrag("potion", mx, my, c.potionX, c.potionY);
-            if (c.showSprintHud && c.toggleSprint && hit(mx, my, c.sprintX, c.sprintY, 112, 14)) return startDrag("sprint", mx, my, c.sprintX, c.sprintY);
+            if (c.showConsumables && hit(mx, my, c.consumablesX, c.consumablesY, 114, 18)) return startDrag("consumables", mx, my, c.consumablesX, c.consumablesY);
+            if (c.showCombo && hit(mx, my, c.comboX, c.comboY, 56, 14)) return startDrag("combo", mx, my, c.comboX, c.comboY);
+            if (c.showReach && hit(mx, my, c.reachX, c.reachY, 76, 14)) return startDrag("reach", mx, my, c.reachX, c.reachY);
+            if (c.showSprintHud && (c.toggleSprint || c.toggleSneak) && hit(mx, my, c.sprintX, c.sprintY, 112, 14)) return startDrag("sprint", mx, my, c.sprintX, c.sprintY);
             if (c.showTotemCount && hit(mx, my, c.totemX, c.totemY, 44, 18)) return startDrag("totem", mx, my, c.totemX, c.totemY);
             if (c.showCoords && hit(mx, my, c.coordsX, c.coordsY, 110, 14)) return startDrag("coords", mx, my, c.coordsX, c.coordsY);
             if (c.showPing && hit(mx, my, c.pingX, c.pingY, 66, 14)) return startDrag("ping", mx, my, c.pingX, c.pingY);
@@ -110,6 +119,9 @@ public class HudEditorScreen extends Screen {
                 case "coords" -> { c.coordsX = nx; c.coordsY = ny; }
                 case "totem" -> { c.totemX = nx; c.totemY = ny; }
                 case "sprint" -> { c.sprintX = nx; c.sprintY = ny; }
+                case "reach" -> { c.reachX = nx; c.reachY = ny; }
+                case "combo" -> { c.comboX = nx; c.comboY = ny; }
+                case "consumables" -> { c.consumablesX = nx; c.consumablesY = ny; }
                 case "potion" -> { c.potionX = nx; c.potionY = ny; }
                 case "armor" -> { c.armorX = nx; c.armorY = ny; }
                 case "keystrokes" -> { c.keystrokesX = nx; c.keystrokesY = ny; }
