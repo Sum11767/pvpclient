@@ -19,7 +19,10 @@ public class ItemInHandRendererMixin {
     private void pvpclient$smallShield(AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
         if (stack.is(Items.SHIELD)) {
             float s = ModConfig.INSTANCE.shieldScale;
-            poseStack.scale(s, s, s);
+            if (s != 1.0f) {
+                poseStack.translate(0.0, -(1.0 - s) * 0.22, 0.0);
+                poseStack.scale(s, s, s);
+            }
         }
     }
 }

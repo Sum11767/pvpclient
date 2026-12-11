@@ -14,6 +14,8 @@ import org.lwjgl.glfw.GLFW;
 
 public class PvPClient implements ClientModInitializer {
     public static KeyMapping openGuiKey;
+    public static boolean sprintToggled = true;
+    private static boolean sprintKeyWasDown = false;
 
     private static final int RING_SIZE = 64;
     private static final long[] leftClicks = new long[RING_SIZE];
@@ -38,11 +40,24 @@ public class PvPClient implements ClientModInitializer {
                     client.setScreen(new PvPClickGuiScreen());
                 }
             }
+
+            if (client.player != null && ModConfig.INSTANCE.toggleSprint) {
+                boolean sprintDown = client.options.keySprint.isDown();
+                if (sprintDown && !sprintKeyWasDown && client.screen == null) {
+                    sprintToggled = !sprintToggled;
+                }
+                sprintKeyWasDown = sprintDown;
+
+                if (sprintToggled && client.options.keyUp.isDown() && !client.player.isShiftKeyDown() && !client.player.isUsingItem()) {
+                    client.player.setSprinting(true);
+                }
+            }
+
             PvPHudRenderer.tickCache(client);
         });
 
         HudRenderCallback.EVENT.register((guiGraphics, tickCounter) -> {
-            PvPHudRenderer.render(guiGraphics);
+            PvPHudRenderer.render(guiGraphics, false);
         });
     }
 

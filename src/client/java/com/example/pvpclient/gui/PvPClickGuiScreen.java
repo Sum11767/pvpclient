@@ -19,31 +19,44 @@ public class PvPClickGuiScreen extends Screen {
         ModConfig cfg = ModConfig.INSTANCE;
         int col1 = this.width / 2 - 155;
         int col2 = this.width / 2 + 5;
-        int y = 32;
+        int y = 18;
 
         addToggle(col1, y, "Fullbright", () -> cfg.fullbright, v -> cfg.fullbright = v);
-        addToggle(col2, y, "HUD Enabled", () -> cfg.hudEnabled, v -> cfg.hudEnabled = v);
-        y += 24;
+        addToggle(col2, y, "Remove Fog", () -> cfg.removeFog, v -> cfg.removeFog = v);
+        y += 22;
+        addToggle(col1, y, "No Rain", () -> cfg.noRain, v -> cfg.noRain = v);
+        addToggle(col2, y, "Toggle Sprint", () -> cfg.toggleSprint, v -> cfg.toggleSprint = v);
+        y += 22;
         addToggle(col1, y, "Show FPS", () -> cfg.showFps, v -> cfg.showFps = v);
         addToggle(col2, y, "Show CPS", () -> cfg.showCps, v -> cfg.showCps = v);
-        y += 24;
-        addToggle(col1, y, "Show Armor", () -> cfg.showArmor, v -> cfg.showArmor = v);
-        addToggle(col2, y, "Totem Count", () -> cfg.showTotemCount, v -> cfg.showTotemCount = v);
-        y += 24;
-        addToggle(col1, y, "Potion Effects", () -> cfg.showPotionEffects, v -> cfg.showPotionEffects = v);
-        addToggle(col2, y, "Totem Pop Anim", () -> cfg.showTotemAnimation, v -> cfg.showTotemAnimation = v);
-        y += 30;
+        y += 22;
+        addToggle(col1, y, "Show Ping", () -> cfg.showPing, v -> cfg.showPing = v);
+        addToggle(col2, y, "Show Coords", () -> cfg.showCoords, v -> cfg.showCoords = v);
+        y += 22;
+        addToggle(col1, y, "Keystrokes", () -> cfg.showKeystrokes, v -> cfg.showKeystrokes = v);
+        addToggle(col2, y, "Show Armor", () -> cfg.showArmor, v -> cfg.showArmor = v);
+        y += 22;
+        addToggle(col1, y, "Totem Count", () -> cfg.showTotemCount, v -> cfg.showTotemCount = v);
+        addToggle(col2, y, "Potion HUD", () -> cfg.showPotionEffects, v -> cfg.showPotionEffects = v);
+        y += 22;
+        addToggle(col1, y, "Totem Pop Anim", () -> cfg.showTotemAnimation, v -> cfg.showTotemAnimation = v);
+        addToggle(col2, y, "Sprint HUD", () -> cfg.showSprintHud, v -> cfg.showSprintHud = v);
+        y += 26;
 
         int sliderX = this.width / 2 - 100;
         addSlider(sliderX, y, "Fire Height", 0.0f, 1.0f, cfg.fireHeight, v -> cfg.fireHeight = v);
-        y += 24;
+        y += 22;
         addSlider(sliderX, y, "Shield Scale", 0.3f, 1.2f, cfg.shieldScale, v -> cfg.shieldScale = v);
-        y += 24;
+        y += 22;
         addSlider(sliderX, y, "Crosshair Scale", 0.3f, 2.5f, cfg.crosshairScale, v -> cfg.crosshairScale = v);
-        y += 30;
+        y += 26;
+
+        this.addRenderableWidget(Button.builder(Component.literal("Edit HUD Positions"), btn -> {
+            if (this.minecraft != null) this.minecraft.setScreen(new HudEditorScreen(this));
+        }).bounds(this.width / 2 - 155, y, 150, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Done"), btn -> this.onClose())
-                .bounds(this.width / 2 - 50, y, 100, 20)
+                .bounds(this.width / 2 + 5, y, 150, 20)
                 .build());
     }
 

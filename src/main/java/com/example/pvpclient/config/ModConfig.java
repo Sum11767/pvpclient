@@ -15,20 +15,40 @@ public class ModConfig {
 
     public static ModConfig INSTANCE = new ModConfig();
 
-    // Toggles
+    // Feature Toggles
     public boolean fullbright = true;
+    public boolean removeFog = true;
+    public boolean noRain = true;
+    public boolean toggleSprint = true;
     public boolean hudEnabled = true;
+
+    // HUD Toggles
     public boolean showFps = true;
     public boolean showCps = true;
     public boolean showArmor = true;
     public boolean showTotemCount = true;
     public boolean showPotionEffects = true;
     public boolean showTotemAnimation = true;
+    public boolean showKeystrokes = true;
+    public boolean showPing = true;
+    public boolean showCoords = true;
+    public boolean showSprintHud = true;
 
     // Sliders
-    public float fireHeight = 0.35f;     // 0.0f (hidden) to 1.0f (vanilla)
-    public float shieldScale = 0.65f;    // 0.3f (small) to 1.2f (large)
-    public float crosshairScale = 1.0f;  // 0.3f (tiny) to 2.5f (large)
+    public float fireHeight = 0.35f;
+    public float shieldScale = 0.65f;
+    public float crosshairScale = 1.0f;
+
+    // Customizable HUD Positions (X, Y)
+    public int fpsX = 6, fpsY = 6;
+    public int cpsX = 6, cpsY = 23;
+    public int pingX = 6, pingY = 40;
+    public int coordsX = 6, coordsY = 57;
+    public int totemX = 6, totemY = 74;
+    public int sprintX = 6, sprintY = 95;
+    public int potionX = 6, potionY = 114;
+    public int armorX = 6, armorY = 175;
+    public int keystrokesX = 6, keystrokesY = 250;
 
     public static void load() {
         if (CONFIG_FILE.exists()) {

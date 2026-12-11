@@ -6,9 +6,11 @@
     "GameRendererMixin",
     "GuiMixin",
     "ItemInHandRendererMixin",
+    "LevelRendererMixin",
     "LightmapTextureManagerMixin",
     "MouseHandlerMixin",
-    "ScreenEffectRendererMixin"
+    "ScreenEffectRendererMixin",
+    "FogRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
