@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "com.example.pvpclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GameRendererMixin",
+    "GuiMixin",
+    "ItemInHandRendererMixin",
+    "LightmapTextureManagerMixin",
+    "MouseHandlerMixin",
+    "ScreenEffectRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
