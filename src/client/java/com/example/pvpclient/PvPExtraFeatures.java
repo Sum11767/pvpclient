@@ -2,17 +2,25 @@ package com.example.pvpclient;
 
 import com.example.pvpclient.config.ModConfig;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.CameraType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ParticleStatus;
 
 public class PvPExtraFeatures {
     private static boolean wasDead = false;
     private static boolean lastHitboxState = false;
+    private static CameraType savedCameraType = CameraType.FIRST_PERSON;
+
+    public static boolean freelookActive = false;
+    public static boolean applyingFreelook = false;
+    public static float freelookYaw = 0.0f;
+    public static float freelookPitch = 0.0f;
 
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null) {
                 wasDead = false;
+                freelookActive = false;
                 return;
             }
             if (ModConfig.INSTANCE.toggleSprint && mc.options.keyUp.isDown() && !mc.player.isShiftKeyDown()) {
@@ -25,6 +33,20 @@ public class PvPExtraFeatures {
                 lastHitboxState = ModConfig.INSTANCE.showHitboxes;
                 trySetHitboxes(mc.getEntityRenderDispatcher(), lastHitboxState);
             }
+
+            // Freelook (hold key for 360 camera)
+            boolean wantFreelook = ModConfig.INSTANCE.freelook && PvPClient.freelookKey != null && PvPClient.freelookKey.isDown();
+            if (wantFreelook && !freelookActive) {
+                freelookActive = true;
+                freelookYaw = mc.player.getYRot();
+                freelookPitch = mc.player.getXRot();
+                savedCameraType = mc.options.getCameraType();
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            } else if (!wantFreelook && freelookActive) {
+                freelookActive = false;
+                mc.options.setCameraType(savedCameraType);
+            }
+
             boolean dead = mc.player.isDeadOrDying();
             if (ModConfig.INSTANCE.deathCoords && dead && !wasDead) {
                 mc.player.displayClientMessage(

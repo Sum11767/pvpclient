@@ -18,7 +18,9 @@
     "ParticleCapMixin",
     "ParticleEngineMixin",
     "ScreenEffectRendererMixin",
-    "UnfocusedFpsMixin"
+    "UnfocusedFpsMixin",
+    "FreelookCameraMixin",
+    "FreelookTurnMixin"
   ],
   "injectors": {
     "defaultRequire": 1

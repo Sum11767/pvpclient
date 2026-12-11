@@ -157,6 +157,7 @@ public class PvPHudRenderer {
     }
 
     public static void render(GuiGraphics g, boolean editorPreview) {
+        com.example.pvpclient.PvPExtraHud.render(g);
         ModConfig cfg = ModConfig.INSTANCE;
         if (!cfg.hudEnabled && !editorPreview) return;
 

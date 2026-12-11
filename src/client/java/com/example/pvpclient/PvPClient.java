@@ -18,6 +18,7 @@ import org.lwjgl.glfw.GLFW;
 public class PvPClient implements ClientModInitializer {
     public static KeyMapping openGuiKey;
     public static KeyMapping zoomKey;
+    public static KeyMapping freelookKey;
 
     public static boolean sprintToggled = true;
     public static boolean sneakToggled = false;
@@ -50,6 +51,12 @@ public class PvPClient implements ClientModInitializer {
                 "key.pvpclient.zoom",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_C,
+                category
+        ));
+        freelookKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.pvpclient.freelook",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_LEFT_ALT,
                 category
         ));
 
