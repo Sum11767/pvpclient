@@ -12,14 +12,14 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class PvPClient implements ClientModInitializer {
     public static KeyMapping openGuiKey;
 
-    private static final List<Long> leftClicks = new ArrayList<>();
-    private static final List<Long> rightClicks = new ArrayList<>();
+    private static final int RING_SIZE = 64;
+    private static final long[] leftClicks = new long[RING_SIZE];
+    private static final long[] rightClicks = new long[RING_SIZE];
+    private static int leftHead = 0;
+    private static int rightHead = 0;
 
     @Override
     public void onInitializeClient() {
@@ -38,6 +38,7 @@ public class PvPClient implements ClientModInitializer {
                     client.setScreen(new PvPClickGuiScreen());
                 }
             }
+            PvPHudRenderer.tickCache(client);
         });
 
         HudRenderCallback.EVENT.register((guiGraphics, tickCounter) -> {
@@ -46,22 +47,30 @@ public class PvPClient implements ClientModInitializer {
     }
 
     public static void recordLeftClick() {
-        leftClicks.add(System.currentTimeMillis());
+        leftClicks[leftHead] = System.currentTimeMillis();
+        leftHead = (leftHead + 1) & (RING_SIZE - 1);
     }
 
     public static void recordRightClick() {
-        rightClicks.add(System.currentTimeMillis());
+        rightClicks[rightHead] = System.currentTimeMillis();
+        rightHead = (rightHead + 1) & (RING_SIZE - 1);
     }
 
     public static int getLeftCps() {
-        long now = System.currentTimeMillis();
-        leftClicks.removeIf(t -> now - t > 1000L);
-        return leftClicks.size();
+        long cutoff = System.currentTimeMillis() - 1000L;
+        int count = 0;
+        for (int i = 0; i < RING_SIZE; i++) {
+            if (leftClicks[i] > cutoff) count++;
+        }
+        return count;
     }
 
     public static int getRightCps() {
-        long now = System.currentTimeMillis();
-        rightClicks.removeIf(t -> now - t > 1000L);
-        return rightClicks.size();
+        long cutoff = System.currentTimeMillis() - 1000L;
+        int count = 0;
+        for (int i = 0; i < RING_SIZE; i++) {
+            if (rightClicks[i] > cutoff) count++;
+        }
+        return count;
     }
 }

@@ -11,72 +11,104 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class PvPHudRenderer {
+    private static final ItemStack TOTEM_ICON = new ItemStack(Items.TOTEM_OF_UNDYING);
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.HEAD,
+            EquipmentSlot.CHEST,
+            EquipmentSlot.LEGS,
+            EquipmentSlot.FEET
+    };
+
+    private static String cachedFpsText = "FPS: 0";
+    private static int cachedFpsWidth = 40;
+    private static String cachedCpsText = "CPS: 0 | 0";
+    private static int cachedCpsWidth = 54;
+    private static String cachedTotemText = "0";
+    private static int cachedTotemColor = 0xFFFF5555;
+
+    private static final ItemStack[] cachedArmorStacks = { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY };
+    private static final String[] cachedArmorLabels = new String[4];
+    private static final int[] cachedArmorColors = new int[4];
+
+    public static void tickCache(Minecraft mc) {
+        ModConfig cfg = ModConfig.INSTANCE;
+        if (!cfg.hudEnabled || mc.player == null) return;
+
+        Font font = mc.font;
+        Player player = mc.player;
+
+        if (cfg.showFps) {
+            cachedFpsText = "FPS: " + mc.getFps();
+            cachedFpsWidth = font.width(cachedFpsText) + 8;
+        }
+
+        if (cfg.showCps) {
+            cachedCpsText = "CPS: " + PvPClient.getLeftCps() + " | " + PvPClient.getRightCps();
+            cachedCpsWidth = font.width(cachedCpsText) + 8;
+        }
+
+        if (cfg.showTotemCount) {
+            int totems = countTotems(player);
+            cachedTotemText = String.valueOf(totems);
+            cachedTotemColor = totems > 0 ? 0xFF55FF55 : 0xFFFF5555;
+        }
+
+        if (cfg.showArmor) {
+            for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+                ItemStack stack = player.getItemBySlot(ARMOR_SLOTS[i]);
+                if (!stack.isEmpty() && stack.isDamageableItem()) {
+                    cachedArmorStacks[i] = stack;
+                    int max = stack.getMaxDamage();
+                    int remaining = max - stack.getDamageValue();
+                    int pct = (int) ((remaining / (float) max) * 100);
+                    cachedArmorLabels[i] = remaining + " (" + pct + "%)";
+                    cachedArmorColors[i] = pct > 50 ? 0xFF55FF55 : (pct > 20 ? 0xFFFFFF55 : 0xFFFF5555);
+                } else {
+                    cachedArmorStacks[i] = ItemStack.EMPTY;
+                    cachedArmorLabels[i] = null;
+                }
+            }
+        }
+    }
+
     public static void render(GuiGraphics graphics) {
         ModConfig cfg = ModConfig.INSTANCE;
         if (!cfg.hudEnabled) return;
 
         Minecraft mc = Minecraft.getInstance();
-        Player player = mc.player;
-        if (player == null || mc.options.hideGui) return;
+        if (mc.player == null || mc.options.hideGui) return;
 
         Font font = mc.font;
         int x = 6;
         int y = 6;
         int bgColor = 0x70000000;
-        int textColor = 0xFFFFFFFF;
-        int accentColor = 0xFF55FFFF;
 
-        // 1. FPS
         if (cfg.showFps) {
-            String fpsText = "FPS: " + mc.getFps();
-            int w = font.width(fpsText) + 8;
-            graphics.fill(x, y, x + w, y + 14, bgColor);
-            graphics.drawString(font, fpsText, x + 4, y + 3, accentColor, true);
+            graphics.fill(x, y, x + cachedFpsWidth, y + 14, bgColor);
+            graphics.drawString(font, cachedFpsText, x + 4, y + 3, 0xFF55FFFF, true);
             y += 17;
         }
 
-        // 2. CPS
         if (cfg.showCps) {
-            String cpsText = "CPS: " + PvPClient.getLeftCps() + " | " + PvPClient.getRightCps();
-            int w = font.width(cpsText) + 8;
-            graphics.fill(x, y, x + w, y + 14, bgColor);
-            graphics.drawString(font, cpsText, x + 4, y + 3, textColor, true);
+            graphics.fill(x, y, x + cachedCpsWidth, y + 14, bgColor);
+            graphics.drawString(font, cachedCpsText, x + 4, y + 3, 0xFFFFFFFF, true);
             y += 17;
         }
 
-        // 3. Totem Counter
         if (cfg.showTotemCount) {
-            int totems = countTotems(player);
             graphics.fill(x, y, x + 44, y + 18, bgColor);
-            graphics.renderItem(new ItemStack(Items.TOTEM_OF_UNDYING), x + 2, y + 1);
-            graphics.drawString(font, String.valueOf(totems), x + 22, y + 5, totems > 0 ? 0xFF55FF55 : 0xFFFF5555, true);
+            graphics.renderItem(TOTEM_ICON, x + 2, y + 1);
+            graphics.drawString(font, cachedTotemText, x + 22, y + 5, cachedTotemColor, true);
             y += 21;
         }
 
-        // 4. Armor Durability HUD
         if (cfg.showArmor) {
-            int screenW = mc.getWindow().getGuiScaledWidth();
-            int screenH = mc.getWindow().getGuiScaledHeight();
-            int armorX = 6;
-            int armorY = screenH - 72;
-
-            EquipmentSlot[] slots = {
-                    EquipmentSlot.HEAD,
-                    EquipmentSlot.CHEST,
-                    EquipmentSlot.LEGS,
-                    EquipmentSlot.FEET
-            };
-
-            for (EquipmentSlot slot : slots) {
-                ItemStack stack = player.getItemBySlot(slot);
-                if (!stack.isEmpty() && stack.isDamageableItem()) {
-                    int max = stack.getMaxDamage();
-                    int remaining = max - stack.getDamageValue();
-                    int pct = (int) ((remaining / (float) max) * 100);
-                    int color = pct > 50 ? 0xFF55FF55 : (pct > 20 ? 0xFFFFFF55 : 0xFFFF5555);
-
-                    graphics.renderItem(stack, armorX, armorY);
-                    graphics.drawString(font, remaining + " (" + pct + "%)", armorX + 19, armorY + 4, color, true);
+            int armorY = mc.getWindow().getGuiScaledHeight() - 72;
+            for (int i = 0; i < 4; i++) {
+                String label = cachedArmorLabels[i];
+                if (label != null) {
+                    graphics.renderItem(cachedArmorStacks[i], 6, armorY);
+                    graphics.drawString(font, label, 25, armorY + 4, cachedArmorColors[i], true);
                     armorY += 17;
                 }
             }
@@ -85,9 +117,10 @@ public class PvPHudRenderer {
 
     private static int countTotems(Player player) {
         int count = 0;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+        int size = player.getInventory().getContainerSize();
+        for (int i = 0; i < size; i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (stack.is(Items.TOTEM_OF_UNDYING)) {
+            if (!stack.isEmpty() && stack.is(Items.TOTEM_OF_UNDYING)) {
                 count += stack.getCount();
             }
         }
