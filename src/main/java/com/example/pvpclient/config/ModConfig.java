@@ -34,6 +34,8 @@ public class ModConfig {
     public boolean fastMath = true;
     public boolean entityCulling = true;
     public boolean minimalParticles = false;
+    public boolean unfocusedFpsCap = true;
+    public boolean ambientParticleFilter = true;
     public boolean cullBlockEntities = false;
 
     // HUD Toggles & Global HUD Scale

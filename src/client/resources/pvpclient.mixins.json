@@ -15,8 +15,10 @@
     "MinecraftMixin",
     "MouseHandlerMixin",
     "MthMixin",
+    "ParticleCapMixin",
     "ParticleEngineMixin",
-    "ScreenEffectRendererMixin"
+    "ScreenEffectRendererMixin",
+    "UnfocusedFpsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

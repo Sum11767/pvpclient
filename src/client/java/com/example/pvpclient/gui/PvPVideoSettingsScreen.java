@@ -68,6 +68,17 @@ public class PvPVideoSettingsScreen extends Screen {
             this.addRenderableWidget(options.guiScale().createButton(options, leftX, y, 330));
         }
 
+        this.addRenderableWidget(Button.builder(Component.literal("Unfocused FPS: " + (cfg.unfocusedFpsCap ? "15 FPS" : "OFF")), btn -> {
+            cfg.unfocusedFpsCap = !cfg.unfocusedFpsCap;
+            ModConfig.save();
+            btn.setMessage(Component.literal("Unfocused FPS: " + (cfg.unfocusedFpsCap ? "15 FPS" : "OFF")));
+        }).bounds(cx - 165, this.height - 76, 162, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Ambient FX Filter: " + (cfg.ambientParticleFilter ? "ON" : "OFF")), btn -> {
+            cfg.ambientParticleFilter = !cfg.ambientParticleFilter;
+            ModConfig.save();
+            btn.setMessage(Component.literal("Ambient FX Filter: " + (cfg.ambientParticleFilter ? "ON" : "OFF")));
+        }).bounds(cx + 3, this.height - 76, 162, 20).build());
+
         int footerY = this.height - 28;
         this.addRenderableWidget(Button.builder(Component.literal("Vanilla Video Menu..."), btn -> {
             if (this.minecraft != null) {
