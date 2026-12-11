@@ -23,6 +23,12 @@ public class PvPExtraFeatures {
                 freelookActive = false;
                 return;
             }
+            if (ModConfig.INSTANCE.sharpMipmapQuality && mc.options.mipmapLevels().get() < 4) {
+                mc.options.mipmapLevels().set(4);
+            }
+            if (ModConfig.INSTANCE.fastChunkAnimations && mc.options.prioritizeChunkUpdates().get() != net.minecraft.client.PrioritizeChunkUpdates.PLAYER_AFFECTED) {
+                mc.options.prioritizeChunkUpdates().set(net.minecraft.client.PrioritizeChunkUpdates.PLAYER_AFFECTED);
+            }
             if (ModConfig.INSTANCE.toggleSprint && mc.options.keyUp.isDown() && !mc.player.isShiftKeyDown()) {
                 mc.player.setSprinting(true);
             }

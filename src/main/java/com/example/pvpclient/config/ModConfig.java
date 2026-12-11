@@ -10,6 +10,9 @@ import java.io.FileWriter;
 import java.io.IOException;
 
 public class ModConfig {
+    public boolean minimapEnabled = true;
+    public boolean fastChunkAnimations = true;
+    public boolean sharpMipmapQuality = true;
     public boolean potionTimers = true;
     public boolean lowArmorAlert = true;
     public boolean lowShield = true;
